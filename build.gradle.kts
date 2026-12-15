@@ -1,6 +1,7 @@
 import com.lagradost.cloudstream3.gradle.CloudstreamExtension
 import com.android.build.gradle.BaseExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 buildscript {
     repositories { google(); mavenCentral(); maven("https://jitpack.io") }
@@ -31,7 +32,7 @@ subprojects {
         compileSdkVersion(35)
         defaultConfig { minSdk = 21; targetSdk = 35 }
         compileOptions { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
-        tasks.withType<KotlinCompile>().configureEach { kotlinOptions.jvmTarget = "1.8" }
+        tasks.withType<KotlinCompile>().configureEach { compilerOptions { jvmTarget.set(JvmTarget.JVM_1_8) } }
     }
 
     dependencies {

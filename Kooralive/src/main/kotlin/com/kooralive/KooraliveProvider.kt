@@ -3,6 +3,7 @@ package com.kooralive
 import com.lagradost.cloudstream3.*
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
+import com.lagradost.cloudstream3.utils.ExtractorLink
 import java.net.URI
 
 class KooraliveProvider : MainAPI() {

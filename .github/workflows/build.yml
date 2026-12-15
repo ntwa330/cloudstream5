@@ -1,35 +1,79 @@
-name: Build
+name: Build Cloudstream plugins
+
 on:
   push:
-    branches: [master, main, kooralive]
+    branches: [main, master, kooralive]
+  pull_request:
+    branches: [main, master]
   workflow_dispatch:
+
 concurrency:
-  group: "build"
+  group: cloudstream-build-${{ github.ref }}
   cancel-in-progress: true
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with: { path: src }
-      - uses: actions/checkout@v4
-        with: { ref: builds, path: builds }
-        continue-on-error: true
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - name: Build
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build plugins
         working-directory: src
         run: gradle --no-daemon make makePluginsJson
-      - name: Publish to builds branch
+
+      - name: Collect build outputs
         run: |
-          mkdir -p builds && cd builds
-          git init 2>/dev/null; git checkout -B builds
-          rm -f AniWatch.cs3
-          cp ../src/**/build/*.cs3 . ; cp ../src/build/plugins.json . ; cp ../src/repo.json .
-          git config user.name "github-actions"; git config user.email "actions@github.com"
-          git add -A && git commit -m "Build $GITHUB_SHA" || true
-          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" builds
+          mkdir -p dist
+          find src -type f -path '*/build/*.cs3' -exec cp {} dist/ \;
+          if [ -f src/build/plugins.json ]; then
+            cp src/build/plugins.json dist/plugins.json
+          fi
+          if [ -f src/repo.json ]; then
+            cp src/repo.json dist/repo.json
+          fi
+          echo "Generated files:"
+          ls -lah dist
+          test -n "$(find dist -maxdepth 1 -name '*.cs3' -print -quit)" || {
+            echo "No .cs3 plugin files were generated."
+            exit 1
+          }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudstream-plugins-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish to builds branch
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init dist
+          cd dist
+          git checkout -B builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Build ${GITHUB_SHA}"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" builds

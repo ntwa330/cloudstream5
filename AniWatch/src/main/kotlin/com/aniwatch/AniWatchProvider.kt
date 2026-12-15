@@ -15,6 +15,7 @@ class AniWatchProvider : MainAPI() {
     override val supportedTypes = setOf(TvType.Anime, TvType.AnimeMovie, TvType.OVA)
 
     override val mainPage = mainPageOf(
+        "$mainUrl/home" to "Home",
         "$mainUrl/most-popular?page=" to "Most Popular",
         "$mainUrl/recently-updated?page=" to "Latest Episodes",
         "$mainUrl/new-anime?page=" to "New On AniWatch",
@@ -29,26 +30,35 @@ class AniWatchProvider : MainAPI() {
     )
 
     // detail pages look like https://aniwatchtv.ws/slug-1234  (not /watch/..., not /genres/...)
-    private val detailRegex = Regex("""^https?://aniwatchtv\.ws/(?!watch/)[a-z0-9\-.%]+-\d+/?$""", RegexOption.IGNORE_CASE)
+    private val detailPathRegex = Regex("""^/[a-z0-9][a-z0-9\-.%]*-\d+/?$""", RegexOption.IGNORE_CASE)
 
     private fun Element.toResult(): SearchResponse? {
-        val href = fixUrl(attr("href"))
-        if (!detailRegex.matches(href)) return null
-        val img = selectFirst("img")
-        val title = attr("title").ifBlank { img?.attr("alt").orEmpty() }.ifBlank { text() }.trim()
+        val rawHref = attr("href").substringBefore("#").substringBefore("?")
+        val absolute = fixUrl(rawHref)
+        val path = runCatching { java.net.URI(absolute).path }.getOrNull() ?: return null
+        if (!detailPathRegex.matches(path)) return null
+
+        val img = selectFirst("img") ?: parent()?.selectFirst("img")
+        val title = attr("title")
+            .ifBlank { selectFirst(".film-name, .dynamic-name")?.text().orEmpty() }
+            .ifBlank { img?.attr("alt").orEmpty() }
+            .ifBlank { text() }
+            .trim()
         if (title.isBlank()) return null
-        val poster = img?.let { it.attr("data-src").ifBlank { it.attr("src") } }?.let { fixUrl(it) }
-        return newAnimeSearchResponse(title, href, TvType.Anime) { this.posterUrl = poster }
+
+        val posterRaw = img?.let {
+            it.attr("data-src").ifBlank { it.attr("data-lazy-src") }.ifBlank { it.attr("src") }
+        }.orEmpty()
+        val poster = posterRaw.takeIf { it.isNotBlank() }?.let { fixUrl(it) }
+        return newAnimeSearchResponse(title, absolute, TvType.Anime) { this.posterUrl = poster }
     }
 
     private fun Document.results(): List<SearchResponse> =
-        select("a[href]").mapNotNull { a ->
-            // only anchors that wrap a poster image (avoids duplicated text links)
-            if (a.selectFirst("img") == null) null else a.toResult()
-        }.distinctBy { it.url }
+        select("a[href]").mapNotNull { it.toResult() }.distinctBy { it.url }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val doc = app.get(request.data + page).document
+        val pageUrl = if (request.data.endsWith("=")) request.data + page else request.data
+        val doc = app.get(pageUrl, headers = mapOf("Referer" to "$mainUrl/")).document
         return newHomePageResponse(request.name, doc.results(), hasNext = true)
     }
 

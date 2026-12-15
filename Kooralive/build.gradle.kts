@@ -1,4 +1,4 @@
-version = 1
+version = 2
 android { namespace = "com.kooralive" }
 cloudstream {
     description = "جدول مباريات اليوم والأمس من Koora Live"

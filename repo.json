@@ -1,6 +1,6 @@
 {
-  "name": "AniWatch Test Repo",
-  "description": "Test extension for aniwatchtv.ws",
+  "name": "Koora Live Extensions",
+  "description": "إضافات Cloudstream لمباريات اليوم والأمس وAniWatch",
   "manifestVersion": 1,
   "pluginLists": [
     "https://raw.githubusercontent.com/ntwa330/cloudstream5/builds/plugins.json"

@@ -8,3 +8,5 @@ cloudstream {
     requiresResources = false
     language = "ar"
 }
+
+// Build workflow enabled for the kooralive branch.

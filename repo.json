@@ -1,0 +1,8 @@
+{
+  "name": "AniWatch Test Repo",
+  "description": "Test extension for aniwatchtv.ws",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/USER/REPO/builds/plugins.json"
+  ]
+}

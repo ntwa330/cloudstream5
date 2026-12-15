@@ -1,5 +1,5 @@
 pluginManagement {
     repositories { gradlePluginPortal(); google(); mavenCentral(); maven("https://jitpack.io") }
 }
-rootProject.name = "AniWatchRepo"
-include("AniWatch")
+rootProject.name = "KooraliveRepo"
+include("AniWatch", "Kooralive")

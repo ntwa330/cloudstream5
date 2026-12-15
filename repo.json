@@ -1,6 +1,6 @@
 {
-  "name": "Koora Live Extensions",
-  "description": "إضافات Cloudstream لمباريات اليوم والأمس وAniWatch",
+  "name": "Koora Live",
+  "description": "إضافة مباريات كرة القدم من Koora Live فقط",
   "manifestVersion": 1,
   "pluginLists": [
     "https://raw.githubusercontent.com/ntwa330/cloudstream5/builds/plugins.json"

@@ -28,7 +28,8 @@ jobs:
         run: |
           mkdir -p builds && cd builds
           git init 2>/dev/null; git checkout -B builds
+          rm -f AniWatch.cs3
           cp ../src/**/build/*.cs3 . ; cp ../src/build/plugins.json . ; cp ../src/repo.json .
           git config user.name "github-actions"; git config user.email "actions@github.com"
-          git add . && git commit -m "Build $GITHUB_SHA" || true
+          git add -A && git commit -m "Build $GITHUB_SHA" || true
           git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" builds

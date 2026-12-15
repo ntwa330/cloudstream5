@@ -30,7 +30,7 @@ class AniWatchProvider : MainAPI() {
     )
 
     // detail pages look like https://aniwatchtv.ws/slug-1234  (not /watch/..., not /genres/...)
-    private val detailPathRegex = Regex("""^/[a-z0-9][a-z0-9\-.%]*-\d+/?$""", RegexOption.IGNORE_CASE)
+    private val detailPathRegex = Regex("""^/(?:watch/)?[a-z0-9][a-z0-9\-.%]*-\d+/?$""", RegexOption.IGNORE_CASE)
 
     private fun Element.toResult(): SearchResponse? {
         val rawHref = attr("href").substringBefore("#").substringBefore("?")

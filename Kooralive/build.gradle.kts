@@ -1,0 +1,10 @@
+version = 1
+android { namespace = "com.kooralive" }
+cloudstream {
+    description = "جدول مباريات اليوم والأمس من Koora Live"
+    authors = listOf("ntwa330")
+    status = 1
+    tvTypes = listOf("Movie")
+    requiresResources = false
+    language = "ar"
+}

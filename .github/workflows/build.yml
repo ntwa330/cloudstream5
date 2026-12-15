@@ -23,7 +23,7 @@ jobs:
         with: { gradle-version: "8.9" }
       - name: Build
         working-directory: src
-        run: gradle make makePluginsJson
+        run: gradle --no-daemon make makePluginsJson
       - name: Publish to builds branch
         run: |
           mkdir -p builds && cd builds

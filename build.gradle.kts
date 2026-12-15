@@ -34,11 +34,8 @@ subprojects {
         tasks.withType<KotlinCompile>().configureEach { kotlinOptions.jvmTarget = "1.8" }
     }
 
-    // The Cloudstream APK dependency configuration is not created by every plugin version.
-    configurations.maybeCreate("apk")
-
     dependencies {
-        add("apk", "com.lagradost:cloudstream3:pre-release")
+        add("cloudstream", "com.lagradost:cloudstream3:pre-release")
         add("implementation", kotlin("stdlib"))
         add("implementation", "com.github.Blatzar:NiceHttp:0.4.13")
         add("implementation", "org.jsoup:jsoup:1.18.3")

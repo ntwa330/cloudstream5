@@ -77,9 +77,11 @@ class AniWatchProvider : MainAPI() {
         val rating = Regex("""\d+(\.\d+)?""").find(ratingText.orEmpty())?.value
         val genres = doc.select("a[href*=/genres/]").map { it.text() }.distinct()
 
-        val numericId = url.trimEnd('/').substringAfterLast("-")
-        val slug = url.trimEnd('/').substringAfterLast("/")
-        val episodes = getEpisodes(numericId, slug)
+        val cleanUrl = url.substringBefore("?").trimEnd('/')
+        val slug = cleanUrl.substringAfterLast("/")
+        val numericId = doc.selectFirst("[data-id]")?.attr("data-id")?.takeIf { it.isNotBlank() }
+            ?: slug.substringAfterLast("-")
+        val episodes = getEpisodes(numericId, slug, cleanUrl)
 
         val isMovie = episodes.size <= 1 && doc.text().contains("Movie", ignoreCase = true)
         return newAnimeLoadResponse(title, url, if (isMovie) TvType.AnimeMovie else TvType.Anime) {
@@ -91,7 +93,7 @@ class AniWatchProvider : MainAPI() {
         }
     }
 
-    private suspend fun getEpisodes(numericId: String, slug: String): List<Episode> {
+    private suspend fun getEpisodes(numericId: String, slug: String, watchUrl: String): List<Episode> {
         // 1) HiAnime-style AJAX endpoint (verify in DevTools; adjust if the site differs)
         val ajax = runCatching {
             val html = app.get("$mainUrl/ajax/v2/episode/list/$numericId", headers = ajaxHeaders)
@@ -100,7 +102,7 @@ class AniWatchProvider : MainAPI() {
         }.getOrNull()
         // 2) fallback: parse the watch page
         val anchors = if (!ajax.isNullOrEmpty()) ajax else
-            app.get("$mainUrl/watch/$slug").document.select("a[href*=ep=]")
+            app.get(watchUrl).document.select("a[href*=ep=]")
 
         return anchors.distinctBy { it.attr("href") }.mapIndexed { i, a ->
             val num = a.attr("data-number").toIntOrNull()
